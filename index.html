@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разноцветный Пикник 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f7f4eb; /* Luxury беж */
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* --- РАДУЖНЫЙ ЛАКШЕРИ ЗАГОЛОВОК --- */
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: transparent;
+            background: linear-gradient(45deg, #e74c3c, #e67e22, #f1c40f, #27ae60, #4ad3ff, #2980b9, #8e44ad);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            animation: rainbowShift 6s linear infinite;
+        }
+
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #7a756b;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        /* --- ИНТЕРФЕЙС КНОПОК И СЕЛЕКТА --- */
+        .select-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .select-label {
+            font-size: 0.85rem;
+            color: #8c8576;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .custom-select {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1rem;
+            background: #ffffff;
+            border: 2px solid #e1dacb;
+            border-radius: 50px;
+            color: #4a453c;
+            outline: none;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            appearance: none;
+            text-align-last: center;
+            box-shadow: 0 4px 15px rgba(140, 133, 118, 0.05);
+        }
+
+        .btn-luxury {
+            padding: 16px 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            background: #2c2a25;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(44, 42, 37, 0.15);
+        }
+
+        .btn-luxury:hover {
+            background: #423f38;
+            transform: translateY(-2px);
+        }
+
+        /* --- ЭКРАН КОЛЕСА --- */
+        .wheel-container {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            margin-bottom: 40px;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #2c2a25;
+            z-index: 10;
+        }
+
+        .wheel-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 15px 40px rgba(140, 133, 118, 0.25), inset 0 0 0 4px #fff;
+            transition: transform 5s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+
+        .wheel-center-cap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        /* --- ЭКРАН 3: ЖИВОЙ ЦВЕТ --- */
+        #screen-3 {
+            background-size: 200% 200% !important;
+            animation: colorGlow 4s ease infinite alternate;
+        }
+
+        @keyframes colorGlow {
+            0% { filter: brightness(0.95); }
+            100% { filter: brightness(1.05); }
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 45px 35px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            max-width: 90%;
+            width: 440px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .result-subtitle {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        .btn-inner { background: #fff; color: #2c2a25; }
+
+        /* --- ЭКРАН 4: КАЗИНО (ОБНОВЛЕННЫЙ) --- */
+        .slot-machine-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 30px 0;
+            padding-right: 70px; /* Больше места для увеличенного рычага */
+        }
+
+        .slot-machine {
+            background: linear-gradient(135deg, #3a362d, #1e1c18);
+            border: 6px solid #bfae93;
+            border-radius: 24px;
+            padding: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .slot-window {
+            width: 80px;
+            height: 100px;
+            background: #ffffff; /* Изначально просто белые окошки */
+            border-radius: 12px;
+            border: 3px solid #2c2a25;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 8px 10px rgba(0,0,0,0.15);
+        }
+
+        .slot-reel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .slot-emoji {
+            width: 80px;
+            height: 100px;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* УВЕЛИЧЕННЫЙ РЫЧАГ КАЗИНО */
+        .lever-container {
+            position: absolute;
+            right: -10px;
+            top: 10px;
+            width: 50px;
+            height: 150px;
+            cursor: pointer;
+        }
+
+        .lever-base {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 30px;
+            height: 35px;
+            background: #4a453c;
+            border-radius: 6px;
+        }
+
+        .lever-rod {
+            position: absolute;
+            bottom: 25px;
+            left: 21px;
+            width: 8px;
+            height: 95px; /* Сделан длиннее */
+            background: #bfae93;
+            transform-origin: bottom center;
+            transition: transform 0.3s ease;
+        }
+
+        .lever-ball {
+            position: absolute;
+            top: -28px;
+            left: -13px;
+            width: 34px; /* Шарик увеличен */
+            height: 34px;
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+            border-radius: 50%;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+
+        .lever-pulled .lever-rod {
+            transform: rotateX(60deg) scaleY(0.5);
+        }
+
+        .warning-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #c0392b;
+            max-width: 360px;
+            line-height: 1.5;
+            margin-top: 25px;
+            background: rgba(192, 57, 43, 0.05);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px dashed rgba(192, 57, 43, 0.3);
+        }
+
+        /* --- ЭКРАН 5: ПОЯСНЕНИЯ КРИТЕРИЕВ --- */
+        .explain-card {
+            background: #ffffff;
+            border: 2px solid #e1dacb;
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 90%;
+            width: 440px;
+            box-shadow: 0 15px 35px rgba(140,133,118,0.15);
+        }
+
+        .explain-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+        }
+
+        .explain-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #2c2a25;
+            margin-bottom: 20px;
+        }
+
+        .explain-text {
+            font-size: 1rem;
+            color: #5c564c;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        .explain-example {
+            font-size: 0.95rem;
+            color: #8c8374;
+            font-style: italic;
+            border-top: 1px dashed #e1dacb;
+            padding-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        /* --- ЭКРАН 6:ИТОГИ --- */
+        .final-box {
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.15);
+            border-radius: 24px;
+            padding: 25px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .final-item {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .screenshot-note {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 25px;
+            animation: pulseText 1.5s infinite alternate;
+        }
+
+        @keyframes pulseText {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* --- ОВЕРЛЕЙ ВСПЫШКИ --- */
+        #flash-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            background-size: 400% 400%;
+            z-index: 9999; opacity: 0; pointer-events: none;
+        }
+        .flash-active { animation: rainbowFlash 0.7s ease-out forwards; }
+        @keyframes rainbowFlash {
+            0% { opacity: 0; }
+            40% { opacity: 1; filter: brightness(1.3); }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: Выбор Имени -->
+    <div id="screen-1" class="screen">
+        <h1 class="main-title">Разноцветный Пикник 2</h1>
+        <h2 class="sub-title">Жеребьевка</h2>
+        
+        <div class="select-wrapper">
+            <label class="select-label" for="name-select">Выбери Своё Имя</label>
+            <select id="name-select" class="custom-select">
+                <option value="" disabled selected>Нажми для выбора...</option>
+                <option value="anya">Аня Л.</option>
+                <option value="lilya">Лиля Г.</option>
+                <option value="julia">Юля Е.</option>
+                <option value="evelina">Эвелина В.</option>
+                <option value="vlad">Влад</option>
+                <option value="vanya">Иван Р.</option>
+                <option value="vika">Вика К.</option>
+            </select>
+        </div>
+
+        <button class="btn-luxury" id="btn-goto-wheel">Продолжить</button>
+    </div>
+
+    <!-- ЭКРАН 2: Колесо Фортуны -->
+    <div id="screen-2" class="screen hidden">
+        <h1 class="main-title" style="font-size: 2rem; margin-bottom: 40px;">Крути скорее!</h1>
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div class="wheel-center-cap"></div>
+            <canvas id="wheel" class="wheel-canvas" width="400" height="400"></canvas>
+        </div>
+        <button class="btn-luxury" id="btn-spin">Испытать удачу</button>
+    </div>
+
+    <!-- ЭКРАН 3: Живой Финальный цвет -->
+    <div id="screen-3" class="screen hidden">
+        <div class="result-card">
+            <h1 class="result-title" id="final-color-text">Твой цвет - ...</h1>
+            <p class="result-subtitle">купи продукты с упаковкой именно этого цвета</p>
+            <button class="btn-luxury btn-inner" id="btn-goto-slots">Продолжить</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: Казино Автомат -->
+    <div id="screen-4" class="screen hidden">
+        <h1 class="main-title" style="font-size: 2.2rem; margin-bottom: 10px;">Выбор Критериев</h1>
+        <h2 class="sub-title" style="margin-bottom: 20px; font-size: 0.9rem;">дерни за крупный рычаг справа 🎰</h2>
+
+        <div class="slot-machine-wrapper">
+            <div class="slot-machine">
+                <!-- Окошки изначально пустые, JS построит ленты только при вращении -->
+                <div class="slot-window"><div class="slot-reel" id="reel-1"></div></div>
+                <div class="slot-window"><div class="slot-reel" id="reel-2"></div></div>
+                <div class="slot-window"><div class="slot-reel" id="reel-3"></div></div>
+            </div>
+
+            <!-- Увеличенный Рычаг -->
+            <div class="lever-container" id="lever">
+                <div class="lever-base"></div>
+                <div class="lever-rod"><div class="lever-ball"></div></div>
+            </div>
+        </div>
+
+        <p class="warning-text">‼️ВАЖНО: Критерии не объединяются в один – одна критерия = один продукт</p>
+    </div>
+
+    <!-- ЭКРАН 5: Постраничное пояснение критериев -->
+    <div id="screen-5" class="screen hidden">
+        <div class="explain-card">
+            <div class="explain-emoji" id="exp-emoji">🍭</div>
+            <h2 class="explain-title" id="exp-title">Название критерия</h2>
+            <p class="explain-text" id="exp-text">Описание критерия...</p>
+            <p class="explain-example" id="exp-example">Пример...</p>
+            <button class="btn-luxury" id="btn-next-explain" style="width: 100%;">Далее</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 6: Итоги (Финал со скриншотом) -->
+    <div id="screen-6" class="screen hidden">
+        <div class="result-card" id="final-result-card" style="width: 460px;">
+            <h1 class="result-title" id="final-user-title" style="font-size: 2rem; margin-bottom: 5px;">Твои Итоги</h1>
+            <h2 id="final-user-color" style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px;">Цвет</h2>
+            
+            <div class="final-box" id="final-box-list">
+                <!-- Сюда вставим критерии -->
+            </div>
+
+            <p class="screenshot-note" id="final-screenshot-text">📸 не забудь сделать скриншот, чтобы запомнить</p>
+        </div>
+    </div>
+
+    <div id="flash-overlay"></div>
+
+    <script>
+        // Энциклопедия критериев
+        const criteriaDetails = {
+            "🍭": { title: "Только Сладкое", text: "Один из самых простых критериев. Буквально все, что сладкое и ничего более.", ex: "Пример: Печенье, Карамель, шоколад и так далее!" },
+            "🍟": { title: "Только Соленое", text: "Один из самых простых критериев. Это то, что соленое на вкус.", ex: "Пример: Чипсы, попкорн (не сладкий), сухарики, мини-колбаски и так далее." },
+            "🍋‍🟩": { title: "Умеренно-Кислое", text: "Это то, что доставляет некую «кислость», но не настолько, чтобы прожигать рот и кривить лицо.", ex: "Вообщем, процент кислючки — 35-50%" },
+            "🍏": { title: "Ультракислое", text: "Нужно добыть самые кислые продукты, которые вы только пробовали в жизни. Лицо должно морщиться очень сильно, а во рту все прогореть.", ex: "Процент Кислючки — 90-100%" },
+            "🥔": { title: "Чипсы", text: "Очень простая критерия. Абсолютно любой вкус чипсов.", ex: "Важно: Упаковка должна соответствовать вашему выпавшему цвету!" },
+            "🥤": { title: "Напиток", text: "Простая критерия. Абсолютно любая сладкая газировка или другой напиток.", ex: "Важно: Его цвет или упаковка должны соответствовать выпавшему цвету!" },
+            "🍿": { title: "Снэки", text: "Любые продукты, которые хрустят и очень вкусные. Можно как сладкое, так соленое, а также кислое или вообще безвкусное.", ex: "Пример: Чипсики, попкорн, кукурузные палочки и так далее." },
+            "🍱": { title: "С необычным сочетанием вкусов", text: "Критерия, продукты в которой должны быть необычного вкуса.", ex: "Пример: Газировка с Манго и Чили, Чипсы с Карамельным Яблоком и так далее." },
+            "🇺🇸": { title: "American Style", text: "Те самые Американские сладости или другие снэки.", ex: "Пример: Орео со вкусом «Праздничный Торт», Сладкая Вата Skittles и так далее." },
+            "🪭": { title: "Азиатский стиль", text: "Критерия, в которой должны быть товары из Азии.", ex: "Пример: Латяо, Морская Капуста, Моти и так далее." },
+            "🌶️": { title: "Острое", text: "Легкая критерия, в которой продукт должен жечь. Степень остроты неважна.", ex: "Пример: Может быть просто пикантной, а может быть на уровне бульдака х3 spicy." }
+        };
+
+        // База участников
+        const participants = {
+            "anya":    { ruName: "Аня Л.",     colorName: "Красный",    hex: "#d63031", textLight: true,  index: 0, criteria: ["🍱", "🌶️", "🍋‍🟩"] },
+            "lilya":   { ruName: "Лиля Г.",    colorName: "Оранжевый",  hex: "#e67e22", textLight: true,  index: 1, criteria: ["🪭", "🍿", "🍟"] },
+            "julia":   { ruName: "Юля Е.",     colorName: "Желтый",     hex: "#f1c40f", textLight: false, index: 2, criteria: ["🍏", "🥤", "🥔"] },
+            "evelina": { ruName: "Эвелина В.", colorName: "Зеленый",    hex: "#27ae60", textLight: true,  index: 3, criteria: ["🍏", "🇺🇸", "🍭"] },
+            "vlad":    { ruName: "Влад",       colorName: "Голубой",    hex: "#4ad3ff", textLight: false, index: 4, criteria: ["🪭", "🍱", "🥤"] },
+            "vanya":   { ruName: "Иван Р.",    colorName: "Синий",      hex: "#2980b9", textLight: true,  index: 5, criteria: ["🇺🇸", "🍏", "🌶️"] },
+            "vika":    { ruName: "Вика К.",    colorName: "Фиолетовый", hex: "#8e44ad", textLight: true,  index: 6, criteria: ["🥔", "🍿", "🍭"] }
+        };
+
+        const wheelColors = [
+            participants.anya.hex, participants.lilya.hex, participants.julia.hex,
+            participants.evelina.hex, participants.vlad.hex, participants.vanya.hex, participants.vika.hex
+        ];
+
+        // Переменные состояния
+        let selectedUser = "";
+        let currentExplainIndex = 0;
+        const allEmojis = Object.keys(criteriaDetails);
+
+        // Элементы интерфейса
+        const screens = [
+            document.getElementById('screen-1'), document.getElementById('screen-2'),
+            document.getElementById('screen-3'), document.getElementById('screen-4'),
+            document.getElementById('screen-5'), document.getElementById('screen-6')
+        ];
+        const canvas = document.getElementById('wheel');
+        const wheel = document.getElementById('wheel');
+        const flashOverlay = document.getElementById('flash-overlay');
+
+        function showScreen(screenId) {
+            screens.forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // ПРОВЕРКА ЛОКАЛЬНОГО ХРАНИЛИЩА ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        window.addEventListener('load', () => {
+            const savedUser = localStorage.getItem('picnic2026_user');
+            if (savedUser && participants[savedUser]) {
+                selectedUser = savedUser;
+                renderFinalScreen();
+                showScreen('screen-6');
+            }
+        });
+
+        // Отрисовка колеса секторов
+        function drawWheel() {
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2; const cy = canvas.height / 2;
+            const radius = cx - 5; const arc = Math.PI * 2 / wheelColors.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            wheelColors.forEach((color, i) => {
+                const angle = i * arc;
+                ctx.beginPath(); ctx.fillStyle = color; ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, angle, angle + arc); ctx.lineTo(cx, cy); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+            });
+        }
+        drawWheel();
+
+        // 1 -> 2 Экран
+        document.getElementById('btn-goto-wheel').addEventListener('click', () => {
+            selectedUser = document.getElementById('name-select').value;
+            if (!selectedUser) { alert("Пожалуйста, выбери своё имя! 🌾"); return; }
+            showScreen('screen-2');
+        });
+
+        // Кручение колеса
+        let isSpinning = false;
+        document.getElementById('btn-spin').addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const userData = participants[selectedUser];
+            const sectorDegrees = 360 / wheelColors.length;
+            const targetAngle = 270 - (userData.index * sectorDegrees + sectorDegrees / 2);
+            const totalRotation = 360 * 5 + targetAngle;
+
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+            setTimeout(() => {
+                flashOverlay.classList.add('flash-active');
+                setTimeout(() => {
+                    // Экран живого цвета (3)
+                    document.getElementById('screen-3').style.background = `radial-gradient(circle at center, ${userData.hex}dd, ${userData.hex})`;
+                    document.getElementById('final-color-text').textContent = `Твой цвет - ${userData.colorName}`;
+                    
+                    const card = document.querySelector('#screen-3 .result-card');
+                    card.style.color = userData.textLight ? "#ffffff" : "#2c2a25";
+                    document.getElementById('final-color-text').style.color = userData.textLight ? "#ffffff" : "#2c2a25";
+                    document.querySelector('#screen-3 .result-subtitle').style.color = userData.textLight ? "rgba(255,255,255,0.9)" : "rgba(44,42,37,0.9)";
+
+                    showScreen('screen-3');
+                }, 350);
+                setTimeout(() => flashOverlay.classList.remove('flash-active'), 700);
+            }, 5000);
+        });
+
+        // 3 -> 4 Экран (Казино)
+        document.getElementById('btn-goto-slots').addEventListener('click', () => {
+            showScreen('screen-4');
+        });
+
+        // ЛОГИКА АВТОМАТА КАЗИНО
+        let isPlayingSlots = false;
+        document.getElementById('lever').addEventListener('click', () => {
+            if (isPlayingSlots) return;
+            isPlayingSlots = true;
+
+            document.getElementById('lever').classList.add('lever-pulled');
+            setTimeout(() => document.getElementById('lever').classList.remove('lever-pulled'), 400);
+
+            const userData = participants[selectedUser];
+            const reels = [document.getElementById('reel-1'), document.getElementById('reel-2'), document.getElementById('reel-3')];
+
+            reels.forEach((reel, index) => {
+                let slotHTML = "";
+                // Заполняем ленты случайными эмодзи только сейчас (при закуске)
+                for (let i = 0; i < 25; i++) {
+                    const randEmoji = allEmojis[Math.floor(Math.random() * allEmojis.length)];
+                    slotHTML += `<div class="slot-emoji">${randEmoji}</div>`;
+                }
+                // Итоговый эмодзи ставим в конец
+                slotHTML += `<div class="slot-emoji">${userData.criteria[index]}</div>`;
+                reel.innerHTML = slotHTML;
+
+                setTimeout(() => {
+                    reel.style.transition = `top ${2.5 + index * 0.8}s cubic-bezier(0.25, 0.1, 0.1, 1)`;
+                    reel.style.top = `-2500px`; // смещение до 26-го элемента
+                }, index * 200);
+            });
+
+            // Ждем завершения вращения всех слотов и открываем Пояснения критериев
+            setTimeout(() => {
+                currentExplainIndex = 0;
+                renderExplainPage();
+                showScreen('screen-5');
+            }, 4500);
+        });
+
+        // ПОСТРАНИЧНЫЙ ВЫВОД ПОЯСНЕНИЙ
+        function renderExplainPage() {
+            const userData = participants[selectedUser];
+            const currentEmoji = userData.criteria[currentExplainIndex];
+            const details = criteriaDetails[currentEmoji];
+
+            document.getElementById('exp-emoji').textContent = currentEmoji;
+            document.getElementById('exp-title').textContent = details.title;
+            document.getElementById('exp-text').textContent = details.text;
+            document.getElementById('exp-example').textContent = details.ex;
+        }
+
+        document.getElementById('btn-next-explain').addEventListener('click', () => {
+            currentExplainIndex++;
+            if (currentExplainIndex < 3) {
+                renderExplainPage();
+            } else {
+                // Все три критерия изучены — сохраняем результаты и открываем финал
+                localStorage.setItem('picnic2026_user', selectedUser);
+                renderFinalScreen();
+                showScreen('screen-6');
+            }
+        });
+
+        // ФУНКЦИЯ ОТРИСОВКИ ФИНАЛЬНОГО ЭКРАНА
+        function renderFinalScreen() {
+            const userData = participants[selectedUser];
+            
+            // Красим финальный экран в цвет
+            const screen6 = document.getElementById('screen-6');
+            screen6.style.background = `radial-gradient(circle at center, ${userData.hex}dd, ${userData.hex})`;
+            
+            document.getElementById('final-user-title').textContent = userData.ruName;
+            document.getElementById('final-user-color').textContent = `Твой цвет: ${userData.colorName}`;
+
+            // Стилизация текста карточки
+            const card = document.getElementById('final-result-card');
+            const isLight = userData.textLight;
+            card.style.color = isLight ? "#ffffff" : "#2c2a25";
+            document.getElementById('final-user-title').style.color = isLight ? "#ffffff" : "#2c2a25";
+            document.getElementById('final-user-color').style.color = isLight ? "rgba(255,255,255,0.85)" : "rgba(44,42,37,0.85)";
+            document.getElementById('final-screenshot-text').style.color = isLight ? "#ffffff" : "#2c2a25";
+            card.style.background = isLight ? "rgba(0,0,0,0.15)" : "rgba(255,255,255,0.4)";
+            card.style.borderColor = isLight ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.1)";
+
+            // Выводим список критериев с названиями
+            let boxHTML = "";
+            userData.criteria.forEach(emoji => {
+                const title = criteriaDetails[emoji].title;
+                boxHTML += `<div class="final-item"><span>${emoji}</span> <span>${title}</span></div>`;
+            });
+            document.getElementById('final-box-list').innerHTML = boxHTML;
+        }
+    </script>
+</body>
+</html>
